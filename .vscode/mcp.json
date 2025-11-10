@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "my-mcp-server-11985e55": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["E:/mcp-test/my-server/dist/server.js"]
+    }
+  },
+  "inputs": []
+}
