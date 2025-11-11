@@ -5,6 +5,7 @@
  */
 
 import bodyParser from 'body-parser';
+import EventEmitter from 'events';
 import express, { Request, Response } from 'express';
 import { tools } from './mcp/tools/index.js';
 
@@ -18,10 +19,15 @@ console.info = (...args: any[]) =>
 // Simple MCP HTTP wrapper
 const app = express();
 app.use(bodyParser.json());
+const sseEmitter = new EventEmitter();
 
 // MCP endpoint
 app.post('/', async (req: Request, res: Response) => {
-  const body = req.body as { method: string; params?: any; id?: string | number };
+  const body = req.body as {
+    method: string;
+    params?: any;
+    id?: string | number;
+  };
 
   switch (body.method) {
     case 'initialize':
@@ -73,7 +79,7 @@ app.post('/', async (req: Request, res: Response) => {
       const name = params.name;
       const args = params.arguments || {};
       const tool = tools[name];
-      
+
       if (!tool) {
         return res.status(400).json({
           jsonrpc: '2.0',
@@ -94,7 +100,10 @@ app.post('/', async (req: Request, res: Response) => {
             content: [
               {
                 type: 'text',
-                text: typeof result === 'string' ? result : JSON.stringify(result, null, 2),
+                text:
+                  typeof result === 'string'
+                    ? result
+                    : JSON.stringify(result, null, 2),
               },
             ],
           },
@@ -122,6 +131,21 @@ app.post('/', async (req: Request, res: Response) => {
   }
 });
 
+app.get('/sse', (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  res.write(':ok\n\n');
+
+  const onMessage = (msg: any) => res.write(`data:${JSON.stringify(msg)}\n\n`);
+  sseEmitter.on('message', onMessage);
+
+  req.on('close', () => {
+    sseEmitter.off('message', onMessage);
+    res.end();
+  });
+});
 // Start HTTP server
 const PORT = process.env.PORT ? Number(process.env.PORT) : 8080;
 app.listen(PORT, () => {

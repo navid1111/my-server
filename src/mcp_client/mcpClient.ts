@@ -1,64 +1,40 @@
-// src/mcp_client/mcpClient.ts
 import axios from 'axios';
+import { EventSource } from 'eventsource';
 
-export interface MCPToolCall {
-  name: string;
-  arguments?: Record<string, any>;
-}
-
-export interface MCPRequest {
-  method: string;
-  params?: any;
-  id?: string | number;
-}
-
-export interface MCPResponse {
-  jsonrpc: '2.0';
-  id?: string | number;
-  result?: any;
-  error?: { code: number; message: string };
-}
+export interface MCPToolCall { name: string; arguments?: Record<string, any>; }
+export interface MCPRequest { method: string; params?: any; id?: string | number; }
+export interface MCPResponse { jsonrpc: '2.0'; id?: string | number; result?: any; error?: { code: number; message: string }; }
 
 export class MCPClient {
   private url: string;
+  private sseUrl: string;
 
   constructor(serverUrl: string) {
     this.url = serverUrl;
+    this.sseUrl = serverUrl.replace(/\/$/, '') + '/sse';
   }
 
-  /** Call a generic MCP method */
   private async callMethod(method: string, params?: any): Promise<MCPResponse> {
     const body: MCPRequest = { method, params, id: Date.now() };
-    try {
-      const response = await axios.post<MCPResponse>(this.url, body);
-      return response.data;
-    } catch (err: any) {
-      console.error(`Error calling MCP method "${method}":`, err.message || err);
-      throw err;
-    }
+    const response = await axios.post<MCPResponse>(this.url, body);
+    return response.data;
   }
 
-  /** Initialize the session and get server info */
-  async initialize() {
-    const res = await this.callMethod('initialize');
-    return res.result;
-  }
+  async initialize() { const res = await this.callMethod('initialize'); return res.result; }
+  async listTools() { const res = await this.callMethod('tools/list'); return res.result?.tools || []; }
 
-  /** List tools from the MCP server */
-  async listTools() {
-    const res = await this.callMethod('tools/list');
-    return res.result?.tools || [];
-  }
-
-  /** Call a specific tool */
   async callTool(toolCall: MCPToolCall) {
-    const res = await this.callMethod('tools/call', {
-      name: toolCall.name,
-      arguments: toolCall.arguments,
-    });
-
+    const res = await this.callMethod('tools/call', { name: toolCall.name, arguments: toolCall.arguments });
     if (res.error) throw new Error(res.error.message);
-
     return res.result?.content?.[0]?.text ?? null;
+  }
+
+  subscribeSSE(onMessage: (msg: any) => void, onError?: (err: any) => void) {
+    const es = new EventSource(this.sseUrl);
+    es.onmessage = (event) => {
+      try { onMessage(JSON.parse(event.data)); } catch { console.error('Failed to parse SSE:', event.data); }
+    };
+    es.onerror = (err) => { console.error('SSE error:', err); if (onError) onError(err); es.close(); };
+    return es;
   }
 }
