@@ -2,11 +2,12 @@
   "mcpServers": {
     "my-server": {
       "command": "node",
-      "args": ["E:/mcp-test/my-server/dist/stdio-server.js"],
+      "args": ["./dist/stdio-server.js"],
       "env": {
         "JUDGE0_BASE_URL": "https://judge0-ce.p.rapidapi.com",
         "JUDGE0_API_KEY": "ff18ed1740mshc2d1501dfe0c3dap1f9000jsn7fc5f43f7b9c",
-        "OPENAI_API_KEY": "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"
+        "OPENAI_API_KEY": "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",
+        "OPENWEATHER_API_KEY": "YOUR_OPENWEATHER_API_KEY"
       }
     }
   }

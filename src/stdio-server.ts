@@ -60,11 +60,18 @@ const server = new Server(
 // Handle tool listing
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
-    tools: Object.values(tools).map(tool => ({
-      name: tool.name,
-      description: tool.description,
-      inputSchema: tool.inputSchema,
-    })),
+    tools: Object.values(tools).map(tool => {
+      const inputSchema = tool.inputSchema as any;
+      return {
+        name: tool.name,
+        description: tool.description,
+        inputSchema: {
+          type: inputSchema.type || 'object',
+          properties: inputSchema.properties || {},
+          required: inputSchema.required || [],
+        },
+      };
+    }),
   };
 });
 
@@ -79,6 +86,13 @@ server.setRequestHandler(CallToolRequestSchema, async request => {
 
   try {
     const result = await tool.handler(args || {});
+    
+    // If result already has content array, return it directly
+    if (result && typeof result === 'object' && 'content' in result) {
+      return result;
+    }
+    
+    // Otherwise wrap in content
     return {
       content: [
         {

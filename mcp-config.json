@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "my-server": {
+      "command": "node",
+      "args": ["./dist/stdio-server.js"],
+      "env": {
+        "JUDGE0_BASE_URL": "https://judge0-ce.p.rapidapi.com",
+        "JUDGE0_API_KEY": "ff18ed1740mshc2d1501dfe0c3dap1f9000jsn7fc5f43f7b9c"
+
+      }
+    }
+  }
+}
