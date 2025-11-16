@@ -1,40 +1,83 @@
-# my-server
+# My MCP Server
 
-my-server - MCP server
-
-This is a Model Context Protocol (MCP) server that provides tools for AI assistants.
+A Model Context Protocol (MCP) server with Judge0 integration for generating test cases.
 
 ## Features
 
-- **Echo Tool**: Returns the input message with a timestamp
+- **Echo Tool**: Simple echo functionality
+- **Test Case Generator**: Generates test cases using Judge0 API
+- **Weather App**: Weather information tool
+- **Dual Mode**: Supports both HTTP and stdio protocols
 
-## Installation
+## Setup
 
-```bash
-npm install
-```
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Build the project:
+
+   ```bash
+   npm run build
+   ```
+
+3. Create a `.env` file with your Judge0 credentials:
+   ```env
+   JUDGE0_BASE_URL=https://your-judge0-instance.com
+   JUDGE0_API_KEY=your-api-key
+   OPENAI_API_KEY=your-openai-key
+   PORT=8080
+   ```
 
 ## Usage
 
-### Build
+### For Claude Desktop (stdio mode)
 
-```bash
-npm run build
-```
+1. Update your Claude Desktop configuration file (usually at `%APPDATA%\Claude\claude_desktop_config.json`):
 
-### Development
+   ```json
+   {
+     "mcpServers": {
+       "my-server": {
+         "command": "node",
+         "args": ["E:/mcp-test/my-server/dist/stdio-server.js"],
+         "env": {}
+       }
+     }
+   }
+   ```
 
-```bash
-npm run dev
-```
+2. Restart Claude Desktop
 
-### Start the server
+### For HTTP clients
 
-```bash
-npm start
-```
+1. Start the HTTP server:
 
-The server will run on stdio and can be connected to by MCP clients.
+   ```bash
+   npm run start
+   ```
+
+2. The server will be available at `http://localhost:8080`
+
+## Tools
+
+### echo
+
+Simple echo tool that returns the input message.
+
+### testcasegenerator
+
+Generates test cases using Judge0 API.
+
+### weatherapp
+
+Weather information tool.
+
+## Configuration for Claude Desktop
+
+Make sure to use the stdio server (`dist/stdio-server.js`) for Claude Desktop, not the HTTP server.
 
 ## Available Tools
 
@@ -43,6 +86,7 @@ The server will run on stdio and can be connected to by MCP clients.
 Echoes back the provided message.
 
 **Input:**
+
 ```json
 {
   "message": "Hello, world!"
@@ -50,6 +94,7 @@ Echoes back the provided message.
 ```
 
 **Output:**
+
 ```json
 {
   "echoed": "Hello, world!",
@@ -89,7 +134,7 @@ export const myTool = {
       input: z.string(),
     });
     const parsed = schema.parse(args);
-    
+
     // Your tool logic here
     return { result: parsed.input };
   },

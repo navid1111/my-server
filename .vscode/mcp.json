@@ -1,9 +1,0 @@
-{
-	"servers": {
-		"my-mcp-server-79dd2eb9": {
-			"url": "http://localhost:8080",
-			"type": "http"
-		}
-	},
-	"inputs": []
-}

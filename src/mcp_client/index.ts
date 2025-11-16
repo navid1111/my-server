@@ -1,13 +1,10 @@
-import OpenAI from "openai";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import readline from "readline/promises";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import OpenAI from 'openai';
+import readline from 'readline/promises';
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-if (!OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not set");
+if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is not set');
 
 class MCPClient {
   private mcp: Client;
@@ -17,17 +14,18 @@ class MCPClient {
 
   constructor() {
     this.openai = new OpenAI({ apiKey: OPENAI_API_KEY });
-    this.mcp = new Client({ name: "mcp-client-cli", version: "1.0.0" });
+    this.mcp = new Client({ name: 'mcp-client-cli', version: '1.0.0' });
   }
 
   async connectToServer(serverScriptPath: string) {
-    const isJs = serverScriptPath.endsWith(".js");
-    const isPy = serverScriptPath.endsWith(".py");
-    if (!isJs && !isPy) throw new Error("Server script must be a .js or .py file");
+    const isJs = serverScriptPath.endsWith('.js');
+    const isPy = serverScriptPath.endsWith('.py');
+    if (!isJs && !isPy)
+      throw new Error('Server script must be a .js or .py file');
     const command = isPy
-      ? process.platform === "win32"
-        ? "python"
-        : "python3"
+      ? process.platform === 'win32'
+        ? 'python'
+        : 'python3'
       : process.execPath;
 
     this.transport = new StdioClientTransport({
@@ -38,13 +36,16 @@ class MCPClient {
 
     const toolsResult = await this.mcp.listTools();
     this.tools = toolsResult.tools;
-    console.log("Connected to server with tools:", this.tools.map(({ name }: any) => name));
+    console.log(
+      'Connected to server with tools:',
+      this.tools.map(({ name }: any) => name),
+    );
   }
 
   async processQuery(query: string) {
     const toolDescriptions = this.tools
       .map((tool: any) => `${tool.name}: ${tool.description}`)
-      .join("\n");
+      .join('\n');
 
     const prompt = `
 Available MCP tools:
@@ -58,20 +59,24 @@ Respond ONLY with a compact JSON object:
 `;
 
     const completion = await this.openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
+      model: 'gpt-3.5-turbo',
+      messages: [{ role: 'user', content: prompt }],
       max_tokens: 512,
     });
 
     let toolCall;
+    const content = completion.choices?.[0]?.message?.content;
+    if (!content) {
+      return 'OpenAI returned empty content.';
+    }
     try {
-      toolCall = JSON.parse(completion.choices[0].message.content);
+      toolCall = JSON.parse(content);
     } catch {
-      return "Could not parse tool selection from OpenAI.";
+      return 'Could not parse tool selection from OpenAI.';
     }
 
     if (!toolCall.tool || !toolCall.arguments) {
-      return "OpenAI did not select a valid tool.";
+      return 'OpenAI did not select a valid tool.';
     }
 
     let result;
@@ -91,8 +96,8 @@ Format a clear, concise response for the user.
 `;
 
     const summary = await this.openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: summaryPrompt }],
+      model: 'gpt-3.5-turbo',
+      messages: [{ role: 'user', content: summaryPrompt }],
       max_tokens: 256,
     });
 
@@ -106,14 +111,14 @@ Format a clear, concise response for the user.
     });
 
     try {
-      console.log("\nMCP Client Started!");
+      console.log('\nMCP Client Started!');
       console.log("Type your queries or 'quit' to exit.");
 
       while (true) {
-        const message = await rl.question("\nQuery: ");
-        if (message.toLowerCase() === "quit") break;
+        const message = await rl.question('\nQuery: ');
+        if (message.toLowerCase() === 'quit') break;
         const response = await this.processQuery(message);
-        console.log("\n" + response);
+        console.log('\n' + response);
       }
     } finally {
       rl.close();
@@ -127,7 +132,7 @@ Format a clear, concise response for the user.
 
 async function main() {
   if (process.argv.length < 3) {
-    console.log("Usage: node index.ts <path_to_server_script>");
+    console.log('Usage: node index.ts <path_to_server_script>');
     return;
   }
   const mcpClient = new MCPClient();

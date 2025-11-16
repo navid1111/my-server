@@ -9,9 +9,13 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "start": "node dist/server.js",
+    "start:stdio": "node dist/stdio-server.js",
     "typecheck": "tsc --noEmit",
-    "inspect": "cross-env DANGEROUSLY_OMIT_AUTH=true npx @modelcontextprotocol/inspector node dist/server.js",
-    "test": "jest"
+    "inspect": "cross-env DANGEROUSLY_OMIT_AUTH=true npx @modelcontextprotocol/inspector node dist/stdio-server.js",
+    "test": "jest",
+    "docker:build": "docker build -t my-mcp-server .",
+    "docker:run": "docker run -p 8080:8080 my-mcp-server",
+    "docker:run:stdio": "docker run -i my-mcp-server node dist/stdio-server.js"
   },
   "keywords": [
     "mcp",

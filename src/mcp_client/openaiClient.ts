@@ -1,8 +1,6 @@
 import OpenAI from 'openai';
 import { MCPClient } from '../mcp_client/mcpClient.js';
 
-import { configDotenv } from 'dotenv';
-configDotenv();
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 const mcp = new MCPClient('http://localhost:8080');
 

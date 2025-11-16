@@ -1,7 +1,4 @@
 import axios from 'axios';
-import dotenv from 'dotenv';
-
-dotenv.config({ debug: false }); // load .env variables
 
 export interface Testcase {
   input: string;
@@ -23,9 +20,9 @@ export async function generateTestcases(
     const JUDGE0_BASE_URL = process.env.JUDGE0_BASE_URL;
     const JUDGE0_API_KEY = process.env.JUDGE0_API_KEY;
 
-    console.error('Judge0 Config:', { 
-      hasBaseUrl: !!JUDGE0_BASE_URL, 
-      hasApiKey: !!JUDGE0_API_KEY 
+    console.error('Judge0 Config:', {
+      hasBaseUrl: !!JUDGE0_BASE_URL,
+      hasApiKey: !!JUDGE0_API_KEY,
     });
 
     if (!JUDGE0_BASE_URL || !JUDGE0_API_KEY) {
@@ -36,7 +33,7 @@ export async function generateTestcases(
 
     for (const input of inputSamples) {
       console.error(`Processing input: ${input}`);
-      
+
       // 1️⃣ Create submission
       const postResponse = await axios.post(
         `${JUDGE0_BASE_URL}/submissions`,
@@ -61,7 +58,7 @@ export async function generateTestcases(
       const submission = postResponse.data;
       const token: string = submission.token;
       console.error(`Submission token: ${token}`);
-      
+
       let output: string | null = null;
 
       // 2️⃣ Poll for result
@@ -83,8 +80,10 @@ export async function generateTestcases(
         );
 
         const result = getResponse.data;
-        console.error(`Poll attempt ${attempts + 1}, status: ${result.status.id}`);
-        
+        console.error(
+          `Poll attempt ${attempts + 1}, status: ${result.status.id}`,
+        );
+
         if (result.status.id >= 3) {
           output = result.stdout?.trim() || result.stderr || 'No output';
           console.error(`Got output: ${output}`);
@@ -106,14 +105,13 @@ export async function generateTestcases(
 
     console.error(`Generated ${testcases.length} testcases`);
     return testcases;
-    
   } catch (error) {
     console.error('Error in generateTestcases:', error);
     if (axios.isAxiosError(error)) {
       console.error('Axios error details:', {
         message: error.message,
         response: error.response?.data,
-        status: error.response?.status
+        status: error.response?.status,
       });
     }
     throw error;

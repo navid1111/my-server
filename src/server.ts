@@ -4,6 +4,28 @@
  * my-server - MCP HTTP Server with Judge0 support
  */
 
+// Load environment variables manually to avoid stdout pollution
+import { existsSync, readFileSync } from 'fs';
+import { join } from 'path';
+
+// Custom .env loader that doesn't pollute stdout
+const envPath = join(process.cwd(), '.env');
+if (existsSync(envPath)) {
+  const envContent = readFileSync(envPath, 'utf8');
+  envContent.split('\n').forEach(line => {
+    const trimmedLine = line.trim();
+    if (trimmedLine && !trimmedLine.startsWith('#')) {
+      const [key, ...valueParts] = trimmedLine.split('=');
+      if (key && valueParts.length > 0) {
+        const value = valueParts.join('=').trim();
+        // Remove quotes if present
+        const cleanValue = value.replace(/^["']|["']$/g, '');
+        process.env[key.trim()] = cleanValue;
+      }
+    }
+  });
+}
+
 import bodyParser from 'body-parser';
 import EventEmitter from 'events';
 import express, { Request, Response } from 'express';
@@ -15,6 +37,16 @@ console.warn = (...args: any[]) =>
   process.stderr.write('[WARN] ' + args.join(' ') + '\n');
 console.info = (...args: any[]) =>
   process.stderr.write('[INFO] ' + args.join(' ') + '\n');
+
+// Patch process.stdout.write to redirect dotenv logs to stderr
+const origStdoutWrite = process.stdout.write.bind(process.stdout);
+process.stdout.write = function (chunk: any, ...args: any[]) {
+  // If the chunk looks like a dotenv log, redirect to stderr
+  if (typeof chunk === 'string' && chunk.startsWith('[dotenv@')) {
+    return process.stderr.write(chunk, ...args);
+  }
+  return origStdoutWrite(chunk, ...args);
+};
 
 // Simple MCP HTTP wrapper
 const app = express();
