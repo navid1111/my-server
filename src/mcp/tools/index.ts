@@ -13,6 +13,11 @@ import { getStudentResultsTool } from './getStudentResults.js';
 import { analyzeSubjectTool } from './analyzeSubject.js';
 import { getTopStudentsTool } from './getTopStudents.js';
 import { getOverallStatisticsTool } from './getOverallStatistics.js';
+import { showTablesTool } from './showTables.js';
+import { showColumnsTool } from './showColumns.js';
+import { seeEntriesTool } from './seeEntries.js';
+import { relatedTablesTool } from './relatedTables.js';
+import { queryTableTool } from './queryTable.js';
 
 export interface Tool {
   name: string;
@@ -37,4 +42,9 @@ export const tools: Record<string, Tool> = {
   [analyzeSubjectTool.name]: analyzeSubjectTool,
   [getTopStudentsTool.name]: getTopStudentsTool,
   [getOverallStatisticsTool.name]: getOverallStatisticsTool,
+  [showTablesTool.name]: showTablesTool,
+  [showColumnsTool.name]: showColumnsTool,
+  [seeEntriesTool.name]: seeEntriesTool,
+  [relatedTablesTool.name]: relatedTablesTool,
+  [queryTableTool.name]: queryTableTool,
 };
